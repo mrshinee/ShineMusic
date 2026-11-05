@@ -71,27 +71,27 @@ object AppSettings {
 
     private fun put(block: SharedPreferences.Editor.() -> Unit) { sp?.edit()?.apply(block)?.apply() }
 
-    fun setAudioQuality(v: Int) { audioQuality = v; put { putInt("quality", v) } }
-    fun setSpeed(v: Float) { speed = v; put { putFloat("speed", v) } }
+    @JvmName("updateAudioQuality") fun setAudioQuality(v: Int) { audioQuality = v; put { putInt("quality", v) } }
+    @JvmName("updateSpeed") fun setSpeed(v: Float) { speed = v; put { putFloat("speed", v) } }
     fun setCrossfade(v: Int) { crossfadeSec = v; put { putInt("crossfade", v) } }
-    fun setSkipSilence(v: Boolean) { skipSilence = v; put { putBoolean("skip_silence", v) } }
-    fun setNormalize(v: Boolean) { normalize = v; put { putBoolean("normalize", v) } }
-    fun setEqEnabled(v: Boolean) { eqEnabled = v; put { putBoolean("eq_on", v) } }
-    fun setEqPreset(v: Int) { eqPreset = v; put { putInt("eq_preset", v) } }
+    @JvmName("updateSkipSilence") fun setSkipSilence(v: Boolean) { skipSilence = v; put { putBoolean("skip_silence", v) } }
+    @JvmName("updateNormalize") fun setNormalize(v: Boolean) { normalize = v; put { putBoolean("normalize", v) } }
+    @JvmName("updateEqEnabled") fun setEqEnabled(v: Boolean) { eqEnabled = v; put { putBoolean("eq_on", v) } }
+    @JvmName("updateEqPreset") fun setEqPreset(v: Int) { eqPreset = v; put { putInt("eq_preset", v) } }
     fun setEq(enabled: Boolean, preset: Int, levels: List<Int>) {
         eqEnabled = enabled; eqPreset = preset; eqLevels = levels
         put { putBoolean("eq_on", enabled); putInt("eq_preset", preset); putString("eq_levels", levels.joinToString(",")) }
     }
-    fun setBassBoost(v: Int) { bassBoost = v; put { putInt("bass", v) } }
-    fun setResumeLast(v: Boolean) { resumeLast = v; put { putBoolean("resume_last", v) } }
-    fun setPauseOnUnplug(v: Boolean) { pauseOnUnplug = v; put { putBoolean("pause_unplug", v) } }
-    fun setDownloadQuality(v: Int) { downloadQuality = v; put { putInt("dl_quality", v) } }
-    fun setWifiOnly(v: Boolean) { wifiOnly = v; put { putBoolean("wifi_only", v) } }
-    fun setThemeMode(v: Int) { themeMode = v; put { putInt("theme", v) } }
+    @JvmName("updateBassBoost") fun setBassBoost(v: Int) { bassBoost = v; put { putInt("bass", v) } }
+    @JvmName("updateResumeLast") fun setResumeLast(v: Boolean) { resumeLast = v; put { putBoolean("resume_last", v) } }
+    @JvmName("updatePauseOnUnplug") fun setPauseOnUnplug(v: Boolean) { pauseOnUnplug = v; put { putBoolean("pause_unplug", v) } }
+    @JvmName("updateDownloadQuality") fun setDownloadQuality(v: Int) { downloadQuality = v; put { putInt("dl_quality", v) } }
+    @JvmName("updateWifiOnly") fun setWifiOnly(v: Boolean) { wifiOnly = v; put { putBoolean("wifi_only", v) } }
+    @JvmName("updateThemeMode") fun setThemeMode(v: Int) { themeMode = v; put { putInt("theme", v) } }
     fun setAccent(v: Int) { accentIndex = v; put { putInt("accent", v) } }
-    fun setDynamicColor(v: Boolean) { dynamicColor = v; put { putBoolean("dynamic", v) } }
-    fun setBlurBackground(v: Boolean) { blurBackground = v; put { putBoolean("blur", v) } }
-    fun setReduceAnimations(v: Boolean) { reduceAnimations = v; put { putBoolean("reduce_anim", v) } }
+    @JvmName("updateDynamicColor") fun setDynamicColor(v: Boolean) { dynamicColor = v; put { putBoolean("dynamic", v) } }
+    @JvmName("updateBlurBackground") fun setBlurBackground(v: Boolean) { blurBackground = v; put { putBoolean("blur", v) } }
+    @JvmName("updateReduceAnimations") fun setReduceAnimations(v: Boolean) { reduceAnimations = v; put { putBoolean("reduce_anim", v) } }
 
     fun accentColor(): Color = accents.getOrNull(accentIndex)?.second ?: accents[0].second
 
