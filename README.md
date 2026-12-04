@@ -1,89 +1,74 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=240&section=header&text=ShineMusic&fontSize=80&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=YOUR%20MUSIC%20%E2%80%A2%20YOUR%20MOOD%20%E2%80%A2%20YOUR%20SHINE&descSize=18&descAlignY=60" alt="ShineMusic" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=200&section=header&text=ShineMusic&fontSize=70&fontColor=ffffff&animation=fadeIn&fontAlignY=40&desc=YOUR%20MUSIC%20%E2%80%A2%20YOUR%20MOOD%20%E2%80%A2%20YOUR%20SHINE&descSize=16&descAlignY=62" alt="ShineMusic" width="100%"/>
 
-<img src="assets/equalizer.svg" alt="equalizer" height="64"/>
+<img src="assets/equalizer.svg" alt="equalizer" width="100"/>
 
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Poppins&weight=800&size=26&duration=3000&pause=900&color=A78BFA&center=true&vCenter=true&width=700&lines=Beautiful+Music+Player+for+Android+%F0%9F%8E%A7;Art-Coloured+Full+Screen+Player+%F0%9F%8E%A8;Synced+Lyrics+%E2%80%A2+Queue+%E2%80%A2+Sleep+Timer+%F0%9F%8C%99;Built+with+Kotlin+%26+Jetpack+Compose+%F0%9F%92%9C" alt="typing"/>
-</a>
+<img src="https://readme-typing-svg.demolab.com?font=Poppins&weight=800&size=20&duration=2800&pause=800&color=A78BFA&center=true&vCenter=true&width=420&height=36&lines=Modern+Music+Player+for+Android;Art-Coloured+Full+Screen+Player;Synced+Lyrics+%E2%80%A2+Queue+%E2%80%A2+Sleep+Timer;Built+with+Kotlin+%2B+Jetpack+Compose" alt="ShineMusic tagline"/>
 
-<br/><br/>
+<a href="https://github.com/<your-username>/ShineMusic/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-APK-7C3AED?style=for-the-badge&logo=android&logoColor=white&labelColor=1E1B4B" alt="Download APK"/></a>
 
-<a href="https://github.com/<your-username>/ShineMusic/releases/latest">
-  <img src="https://img.shields.io/badge/%E2%AC%87%20DOWNLOAD-APK-7C3AED?style=for-the-badge&logo=android&logoColor=white&labelColor=1E1B4B" height="48" alt="Download APK"/>
-</a>
-
-<br/><br/>
-
-![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
-![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
-![Material 3](https://img.shields.io/badge/Material_3-6750A4?style=for-the-badge&logo=materialdesign&logoColor=white)
-![Media3](https://img.shields.io/badge/Media3-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/KOTLIN-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Compose](https://img.shields.io/badge/COMPOSE-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
+![Material 3](https://img.shields.io/badge/MATERIAL_3-6750A4?style=for-the-badge&logo=materialdesign&logoColor=white)
+![Media3](https://img.shields.io/badge/MEDIA3-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 
 </div>
 
-<br/>
+---
 
-# 🎵 **ABOUT**
+## 🎵 **ABOUT**
 
-**ShineMusic** is a modern music player for Android with a clean, expressive **M3-Play-inspired UI** (original code, not a copy). Enjoy a smooth Home screen, an **album-art coloured full-screen player**, **synced lyrics**, and **background playback**, all in one lightweight app.
+**ShineMusic** is a **modern music player for Android** with a clean, expressive **M3-Play-inspired UI** *(original code, not a copy)*.
+Enjoy a **smooth Home screen**, an **album-art coloured full-screen player**, **synced lyrics** and **background playback**, all in one **lightweight app**.
 
-<br/>
+---
 
-# 📲 **DOWNLOAD APK**
+## 📲 **DOWNLOAD APK**
 
-<div align="center">
+**1.** Open the **[Releases page](https://github.com/<your-username>/ShineMusic/releases/latest)**
+**2.** Download **`app-release.apk`**
+**3.** Install it and **enjoy** 🎧
 
-<a href="https://github.com/<your-username>/ShineMusic/releases/latest">
-  <img src="https://img.shields.io/badge/GET%20LATEST%20APK-Releases-A78BFA?style=for-the-badge&logo=github&logoColor=white&labelColor=1E1B4B" height="44" alt="Latest release"/>
-</a>
+> **Note:** Allow **Install unknown apps** if your phone asks. When a new version is out, the app shows an **Update available** dialog.
 
-</div>
+---
 
-1. Open the **[Releases](https://github.com/<your-username>/ShineMusic/releases/latest)** page
-2. Download **`app-release.apk`**
-3. Install it and enjoy 🎧
+## ✨ **FEATURES**
 
-> **Note:** Allow *"Install unknown apps"* in your phone settings if asked. The app also shows an **Update available** dialog when a new version is released.
+### 🏠 **HOME**
+- **👋 Time-based greeting card**
+- **🎭 Mood chips** for instant vibes
+- **🟦 2×2 quick-access pills**
+- **🎠 Expanding hero carousel**
+- **🫧 Floating pill navigation**
+- **🟢 "Fresh on Spotify"** row
 
-<br/>
+### 🎧 **PLAYER**
+- **🎨 Art-coloured full-screen player**
+- **💊 Pill transport buttons**
+- **📝 Synced lyrics** (lrclib.net)
+- **📜 Queue**
+- **🌙 Sleep timer**
+- **📊 Animated equalizer** "now playing" indicator
 
-# ✨ **FEATURES**
+### 🔍 **SEARCH & LIBRARY**
+- **🔎 Spotify-powered search** with HD covers
+- **❤️ Favourites**
+- **🕘 History**
 
-### 🏠 **Home**
-- 👋 **Time-based greeting card**
-- 🎭 **Mood chips** for instant vibes
-- 🟦 **2×2 quick-access pills**
-- 🎠 **Expanding hero carousel**
-- 🫧 **Floating pill navigation**
-- 🟢 **"Fresh on Spotify"** row
+### ⚙️ **SMART & RELIABLE**
+- **🔔 Background playback** with notification controls
+- **🚫 No duplicate songs**
+- **⚡ Fast loading** with caching
+- **🔁 Auto-retry**, backup servers, auto-skip on broken streams
+- **🔄 In-app update** dialog
 
-### 🎧 **Player**
-- 🎨 **Art-coloured full-screen player**
-- 💊 **Pill transport buttons**
-- 📝 **Synced lyrics** (lrclib.net)
-- 📜 **Queue**
-- 🌙 **Sleep timer**
-- 📊 **Animated equalizer** "now playing" indicator
+---
 
-### 🔍 **Search & Library**
-- 🔎 **Spotify-powered search** with HD covers
-- ❤️ **Favourites**
-- 🕘 **History**
+## 💻 **BUILT WITH**
 
-### ⚙️ **Smart & Reliable**
-- 🔔 **Background playback** with notification controls
-- 🚫 **No duplicate songs**
-- ⚡ **Fast loading** with caching
-- 🔁 **Auto-retry**, backup servers and auto-skip on broken streams
-- 🔄 **In-app update** dialog
-
-<br/>
-
-# 💻 **BUILT WITH**
-
-| | |
+| **Part** | **Tech** |
 |:--|:--|
 | **Language** | ![Kotlin](https://img.shields.io/badge/Kotlin-100%25-7F52FF?style=flat-square&logo=kotlin&logoColor=white) |
 | **UI** | ![Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white) ![M3](https://img.shields.io/badge/Material_3-6750A4?style=flat-square&logo=materialdesign&logoColor=white) |
@@ -92,7 +77,7 @@
 | **Metadata** | ![Spotify](https://img.shields.io/badge/Spotify-1DB954?style=flat-square&logo=spotify&logoColor=white) |
 | **Platform** | ![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white) |
 
-<br/>
+---
 
 <div align="center">
 
@@ -100,6 +85,6 @@
 
 <sub>Independent project for personal use. Not affiliated with Spotify, JioSaavn or lrclib. All music and artwork belong to their owners.</sub>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=110&section=footer" width="100%" alt="footer"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12,20,24&height=90&section=footer" width="100%" alt="footer"/>
 
 </div>
