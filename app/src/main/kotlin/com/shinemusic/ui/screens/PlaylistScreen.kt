@@ -30,10 +30,10 @@ import androidx.compose.material.icons.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material3.AlertDialog
+import com.shinemusic.ui.components.GlassAlertDialog
+import com.shinemusic.ui.components.GlassMenu
+import com.shinemusic.ui.components.GlassMenuItem
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -180,13 +180,9 @@ private fun PlaylistDetail(vm: MusicViewModel, id: String, backEnabled: Boolean,
             if (!isLiked && !isDownloads) {
                 Box {
                     GlassIconButton(Icons.Rounded.MoreVert, { menu = true }, contentDescription = "More")
-                    DropdownMenu(menu, { menu = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Rename") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) },
-                            onClick = { menu = false; renaming = true })
-                        DropdownMenuItem(
-                            text = { Text("Delete playlist") }, leadingIcon = { Icon(Icons.Rounded.Delete, null) },
-                            onClick = { menu = false; deleting = true })
+                    GlassMenu(menu, { menu = false }) {
+                        GlassMenuItem("Rename", Icons.Rounded.Edit, { menu = false; renaming = true })
+                        GlassMenuItem("Delete playlist", Icons.Rounded.Delete, { menu = false; deleting = true }, destructive = true)
                     }
                 }
             }
@@ -242,7 +238,7 @@ private fun PlaylistDetail(vm: MusicViewModel, id: String, backEnabled: Boolean,
         )
     }
     if (deleting) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { deleting = false },
             title = { Text("Delete playlist?") },
             text = { Text("\"$name\" will be deleted. The songs themselves are not affected.") },

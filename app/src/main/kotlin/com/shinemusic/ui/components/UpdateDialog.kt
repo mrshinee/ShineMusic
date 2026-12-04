@@ -80,6 +80,7 @@ fun UpdateDialog(vm: MusicViewModel) {
         onDismissRequest = { vm.dismissUpdate() },
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
+        GlassDialogWindowEffect()
         Column(
             Modifier
                 .padding(horizontal = 20.dp)
@@ -87,9 +88,14 @@ fun UpdateDialog(vm: MusicViewModel) {
                 .clip(RoundedCornerShape(36.dp))
                 .background(
                     Brush.verticalGradient(
-                        listOf(cs.primary.copy(alpha = 0.28f).blendOver(Color(0xFF1D1F28)), Color(0xFF1D1F28)),
+                        listOf(cs.primary.copy(alpha = 0.28f).blendOver(Color(0xFF1D1F28)).copy(alpha = 0.80f), Color(0xFF1D1F28).copy(alpha = 0.80f)),
                         endY = 520f
                     )
+                )
+                .border(
+                    1.dp,
+                    Brush.linearGradient(listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.18f))),
+                    RoundedCornerShape(36.dp)
                 )
                 .padding(24.dp)
         ) {

@@ -57,8 +57,8 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.shinemusic.ui.components.GlassMenu
+import com.shinemusic.ui.components.GlassMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -258,36 +258,28 @@ fun PlayerScreen(vm: MusicViewModel, song: Song, onClose: () -> Unit) {
                     Spacer(Modifier.weight(1f))
                     Box {
                         GlassIconButton(Icons.Rounded.MoreVert, { menu = true }, size = 54.dp, contentDescription = "More")
-                        DropdownMenu(menu, { menu = false }) {
-                            DropdownMenuItem(
-                                text = { Text(if (vm.shuffle) "Shuffle: on" else "Shuffle: off") },
-                                leadingIcon = { Icon(Icons.Rounded.Shuffle, null) },
-                                onClick = { vm.toggleShuffle(); menu = false })
-                            DropdownMenuItem(
-                                text = {
-                                    val pr = Downloads.progress[song.id]
-                                    Text(
-                                        when {
-                                            pr != null -> "Downloading ${(pr * 100).toInt()}%"
-                                            Downloads.isDownloaded(song.id) -> "Downloaded - tap to remove"
-                                            else -> "Download"
-                                        }
-                                    )
+                        GlassMenu(menu, { menu = false }) {
+                            val pr = Downloads.progress[song.id]
+                            GlassMenuItem(
+                                if (vm.shuffle) "Shuffle: on" else "Shuffle: off", Icons.Rounded.Shuffle,
+                                { vm.toggleShuffle(); menu = false })
+                            GlassMenuItem(
+                                when {
+                                    pr != null -> "Downloading ${(pr * 100).toInt()}%"
+                                    Downloads.isDownloaded(song.id) -> "Downloaded - tap to remove"
+                                    else -> "Download"
                                 },
-                                leadingIcon = { Icon(Icons.Rounded.Download, null) },
-                                enabled = Downloads.progress[song.id] == null,
-                                onClick = {
+                                Icons.Rounded.Download,
+                                {
                                     menu = false
                                     if (Downloads.isDownloaded(song.id)) vm.removeDownload(song) else vm.downloadSong(song)
-                                })
-                            DropdownMenuItem(
-                                text = { Text("Add to playlist") },
-                                leadingIcon = { Icon(Icons.Rounded.PlaylistAdd, null) },
-                                onClick = { menu = false; addToPlaylist = true })
-                            DropdownMenuItem(
-                                text = { Text(if (vm.sleepMinutes > 0) "Sleep timer: ${vm.sleepMinutes} min" else "Sleep timer: off") },
-                                leadingIcon = { Icon(Icons.Rounded.Bedtime, null) },
-                                onClick = {
+                                },
+                                enabled = pr == null)
+                            GlassMenuItem("Add to playlist", Icons.Rounded.PlaylistAdd, { menu = false; addToPlaylist = true })
+                            GlassMenuItem(
+                                if (vm.sleepMinutes > 0) "Sleep timer: ${vm.sleepMinutes} min" else "Sleep timer: off",
+                                Icons.Rounded.Bedtime,
+                                {
                                     vm.setSleepTimer(when (vm.sleepMinutes) { 0 -> 15; 15 -> 30; 30 -> 60; else -> 0 })
                                     menu = false
                                 })

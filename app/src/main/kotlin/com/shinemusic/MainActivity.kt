@@ -20,6 +20,7 @@ import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -31,6 +32,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +70,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -91,6 +94,9 @@ import com.shinemusic.data.AppSettings
 import com.shinemusic.ui.components.Artwork
 import com.shinemusic.ui.components.AuroraBackground
 import com.shinemusic.ui.components.GlassIconButton
+import com.shinemusic.ui.components.LocalBackdrop
+import com.shinemusic.ui.components.backdropSource
+import com.shinemusic.ui.components.rememberBackdrop
 import com.shinemusic.ui.components.NowPlayingBadge
 import com.shinemusic.ui.components.UpdateDialog
 import com.shinemusic.ui.components.bounceClick
@@ -152,41 +158,47 @@ private fun App(vm: MusicViewModel) {
     // The whole app picks up a tint from the song that is playing.
     val accent = rememberArtColor(song?.image, cs.primaryContainer)
 
+    val backdrop = rememberBackdrop()
+
     BackHandler(showPlayer) { showPlayer = false }
     BackHandler(!showPlayer && tab != Tab.HOME) { tab = Tab.HOME }
 
     Box(Modifier.fillMaxSize()) {
-        if (AppSettings.blurBackground) AuroraBackground(accent = accent)
-        else Box(Modifier.fillMaxSize().background(cs.background))
+        // everything the glass bars float above is recorded here, so they can blur it for real
+        Box(Modifier.fillMaxSize().backdropSource(backdrop)) {
+            if (AppSettings.blurBackground) AuroraBackground(accent = accent)
+            else Box(Modifier.fillMaxSize().background(cs.background))
 
-        AnimatedContent(
-            targetState = tab,
-            modifier = Modifier.fillMaxSize(),
-            transitionSpec = {
-                if (AppSettings.reduceAnimations) {
-                    EnterTransition.None togetherWith ExitTransition.None
-                } else {
-                    (fadeIn(tween(300, delayMillis = 70)) + scaleIn(initialScale = 0.96f, animationSpec = tween(300, delayMillis = 70))) togetherWith
-                        fadeOut(tween(140))
+            AnimatedContent(
+                targetState = tab,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    if (AppSettings.reduceAnimations) {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    } else {
+                        (fadeIn(tween(300, delayMillis = 70)) + scaleIn(initialScale = 0.96f, animationSpec = tween(300, delayMillis = 70))) togetherWith
+                            fadeOut(tween(140))
+                    }
+                },
+                label = "tab"
+            ) { t ->
+                when (t) {
+                    Tab.HOME -> HomeScreen(vm, { tab = Tab.SEARCH }, { tab = Tab.PLAYLIST }, homeState)
+                    Tab.SEARCH -> SearchScreen(vm)
+                    Tab.PLAYLIST -> PlaylistScreen(vm, backEnabled = !showPlayer)
+                    Tab.RECENT -> HistoryScreen(vm)
                 }
-            },
-            label = "tab"
-        ) { t ->
-            when (t) {
-                Tab.HOME -> HomeScreen(vm, { tab = Tab.SEARCH }, { tab = Tab.PLAYLIST }, homeState)
-                Tab.SEARCH -> SearchScreen(vm)
-                Tab.PLAYLIST -> PlaylistScreen(vm, backEnabled = !showPlayer)
-                Tab.RECENT -> HistoryScreen(vm)
             }
+
+            Box(
+                Modifier.align(Alignment.TopCenter).fillMaxWidth()
+                    .height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 14.dp)
+                    .background(Brush.verticalGradient(listOf(Color.Black, Color.Transparent)))
+            )
         }
 
-        Box(
-            Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                .height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 14.dp)
-                .background(Brush.verticalGradient(listOf(Color.Black, Color.Transparent)))
-        )
-
         // ---- mini player + floating nav
+        CompositionLocalProvider(LocalBackdrop provides backdrop) {
         Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp)) {
             AnimatedVisibility(
                 visible = song != null,
@@ -200,13 +212,14 @@ private fun App(vm: MusicViewModel) {
                     if (it != tab) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     tab = it
                 }
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(10.dp))
                 GlassIconButton(
                     Icons.Rounded.MoreHoriz,
                     { showSettings = true },
-                    size = 68.dp, shape = RoundedCornerShape(26.dp), scrim = 0.9f, contentDescription = "More"
+                    size = 54.dp, shape = CircleShape, scrim = 0.9f, liquidScrim = 0.40f, contentDescription = "More", ios = true
                 )
             }
+        }
         }
 
         AnimatedVisibility(
@@ -230,9 +243,9 @@ private fun App(vm: MusicViewModel) {
 @Composable
 private fun FloatingNav(selected: Tab, modifier: Modifier, onSelect: (Tab) -> Unit) {
     Row(
-        modifier.height(68.dp)
-            .glass(RoundedCornerShape(34.dp), scrim = 0.9f)
-            .padding(6.dp),
+        modifier.height(54.dp)
+            .glass(CircleShape, scrim = 0.9f, liquidScrim = 0.40f, ios = true)
+            .padding(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Tab.values().forEach { t -> NavItem(t, t == selected) { onSelect(t) } }
@@ -243,25 +256,30 @@ private fun FloatingNav(selected: Tab, modifier: Modifier, onSelect: (Tab) -> Un
 private fun RowScope.NavItem(t: Tab, selected: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     // width and pill fade are spring-driven, so the selection "flows" between tabs
-    val w by animateFloatAsState(if (selected) 2.1f else 1f, spring(dampingRatio = 0.8f, stiffness = 380f), label = "w")
+    val w by animateFloatAsState(
+        if (selected) 2.1f else 1f,
+        if (AppSettings.reduceAnimations) snap() else spring(dampingRatio = 0.55f, stiffness = 320f),
+        label = "w"
+    )
     val bg by animateFloatAsState(if (selected) 1f else 0f, tween(320), label = "bg")
     val ic by animateColorAsState(if (selected) cs.onPrimaryContainer else cs.onSurfaceVariant, tween(250), label = "ic")
     Row(
         Modifier.weight(w).fillMaxHeight()
             .bounceClick(scaleDown = 0.92f, onClick = onClick)
-            .clip(RoundedCornerShape(28.dp))
-            .background(cs.primaryContainer.copy(alpha = 0.92f * bg)),
+            .clip(CircleShape)
+            .background(cs.primaryContainer.copy(alpha = 0.62f * bg))
+            .border(1.dp, Color.White.copy(alpha = 0.22f * bg), CircleShape),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Icon(t.icon, t.label, Modifier.size(24.dp), tint = ic)
+        Icon(t.icon, t.label, Modifier.size(22.dp), tint = ic)
         AnimatedVisibility(
             visible = selected,
-            enter = fadeIn(tween(220, delayMillis = 80)) + expandHorizontally(spring(stiffness = 420f)),
+            enter = fadeIn(tween(220, delayMillis = 60)) + expandHorizontally(spring(dampingRatio = 0.6f, stiffness = 320f)),
             exit = fadeOut(tween(100)) + shrinkHorizontally(spring(stiffness = 420f))
         ) {
             Row {
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(6.dp))
                 Text(
                     t.label, style = MaterialTheme.typography.labelLarge, color = ic,
                     maxLines = 1, softWrap = false
@@ -291,24 +309,26 @@ private fun MiniPlayer(vm: MusicViewModel, accent: Color, modifier: Modifier, on
         modifier.fillMaxWidth()
             .bounceClick(scaleDown = 0.97f, onClick = onOpen)
             .glass(
-                RoundedCornerShape(30.dp),
+                CircleShape,
                 tint = accent.copy(alpha = 0.26f),
                 wash = Brush.horizontalGradient(listOf(accent.copy(alpha = 0.30f), Color.Transparent)),
-                scrim = 0.88f
+                scrim = 0.88f,
+                liquidScrim = 0.44f,
+                ios = true
             )
     ) {
         Row(
-            Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
+            Modifier.fillMaxWidth().height(55.dp).padding(horizontal = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f)))
-                Artwork(s.image, Modifier.size(50.dp).graphicsLayer { rotationZ = rot.value }, CircleShape)
+                Box(Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f)))
+                Artwork(s.image, Modifier.size(40.dp).graphicsLayer { rotationZ = rot.value }, CircleShape)
                 // centre hole while paused; animated equalizer badge while playing
-                if (vm.isPlaying) NowPlayingBadge(animating = true, size = 26.dp)
-                else Box(Modifier.size(12.dp).clip(CircleShape).background(Color.Black))
+                if (vm.isPlaying) NowPlayingBadge(animating = true, size = 20.dp)
+                else Box(Modifier.size(10.dp).clip(CircleShape).background(Color.Black))
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     s.title, style = MaterialTheme.typography.titleSmall, color = Color.White,
@@ -319,21 +339,21 @@ private fun MiniPlayer(vm: MusicViewModel, accent: Color, modifier: Modifier, on
                     color = Color.White.copy(alpha = 0.62f)
                 )
             }
-            IconButton(onClick = { vm.previous() }, Modifier.size(38.dp)) {
-                Icon(Icons.Rounded.SkipPrevious, "Previous", Modifier.size(26.dp), tint = Color.White.copy(alpha = 0.85f))
+            IconButton(onClick = { vm.previous() }, Modifier.size(30.dp)) {
+                Icon(Icons.Rounded.SkipPrevious, "Previous", Modifier.size(22.dp), tint = Color.White.copy(alpha = 0.85f))
             }
             Box(
-                Modifier.padding(horizontal = 4.dp).size(46.dp).bounceClick(scaleDown = 0.88f) { vm.togglePlay() }
+                Modifier.padding(horizontal = 3.dp).size(36.dp).bounceClick(scaleDown = 0.88f) { vm.togglePlay() }
                     .clip(CircleShape).background(Color.White),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     if (vm.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    if (vm.isPlaying) "Pause" else "Play", Modifier.size(28.dp), tint = Color.Black
+                    if (vm.isPlaying) "Pause" else "Play", Modifier.size(22.dp), tint = Color.Black
                 )
             }
-            IconButton(onClick = { vm.next() }, Modifier.size(38.dp)) {
-                Icon(Icons.Rounded.SkipNext, "Next", Modifier.size(26.dp), tint = Color.White.copy(alpha = 0.85f))
+            IconButton(onClick = { vm.next() }, Modifier.size(30.dp)) {
+                Icon(Icons.Rounded.SkipNext, "Next", Modifier.size(22.dp), tint = Color.White.copy(alpha = 0.85f))
             }
         }
         // progress runs along the bottom edge of the card

@@ -36,6 +36,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,9 +49,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Liquid-glass surface: translucent frosted fill, a diagonal specular sheen
- * and a light-catching gradient rim. [scrim] darkens the base so text stays
- * readable when the glass floats above busy content (mini player, nav bar).
+ * Liquid-glass surface. When a [LocalBackdrop] is available (Android 12+) the content behind the
+ * surface is really blurred and shown through it ([liquidScrim] = how much it is darkened for
+ * legibility). Otherwise it falls back to a translucent frosted fill darkened by [scrim].
+ * Either way: diagonal specular sheen, an inner edge glow and a light-catching gradient rim.
  */
 @Composable
 fun Modifier.glass(
@@ -57,17 +60,24 @@ fun Modifier.glass(
     tint: Color = Color.Transparent,
     wash: Brush? = null,
     strength: Float = 1f,
-    scrim: Float = 0f
+    scrim: Float = 0f,
+    liquidScrim: Float = scrim,
+    ios: Boolean = false
 ): Modifier {
     val dark = MaterialTheme.colorScheme.isDark
-    val top = (if (dark) 0.17f else 0.78f) * strength
-    val bottom = (if (dark) 0.06f else 0.46f) * strength
-    val rimHi = (if (dark) 0.55f else 1f).coerceAtMost(1f)
-    val rimLo = if (dark) 0.07f else 0.35f
+    val backdrop = LocalBackdrop.current
+    val liquid = backdrop != null && liquidGlassSupported
+    // over a real blurred backdrop the white veil can be much lighter – the content does the work
+    val veil = if (liquid) 0.5f else 1f
+    val top = (if (dark) 0.17f else 0.78f) * strength * veil
+    val bottom = (if (dark) 0.06f else 0.46f) * strength * veil
+    val rimHi = (if (ios) (if (dark) 0.90f else 1f) else (if (dark) 0.55f else 1f)).coerceAtMost(1f)
+    val rimLo = if (ios) (if (dark) 0.20f else 0.45f) else (if (dark) 0.07f else 0.35f)
     val scrimColor = if (dark) Color(0xFF05050A) else Color.White
+    val scrimAlpha = (if (liquid) liquidScrim else scrim).coerceIn(0f, 1f)
     return this
-        .clip(shape)
-        .background(scrimColor.copy(alpha = scrim.coerceIn(0f, 1f)))
+        .then(if (liquid) Modifier.liquidBackdrop(backdrop!!, shape) else Modifier.clip(shape))
+        .background(scrimColor.copy(alpha = scrimAlpha))
         .background(
             Brush.verticalGradient(
                 listOf(Color.White.copy(alpha = top.coerceIn(0f, 1f)), Color.White.copy(alpha = bottom.coerceIn(0f, 1f)))
@@ -83,6 +93,42 @@ fun Modifier.glass(
                     radius = size.maxDimension * 0.85f
                 )
             )
+            if (ios) {
+                // iOS glass: bright specular band on top, soft inner light hugging the edge
+                drawRect(
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = if (dark) 0.26f else 0.60f), Color.Transparent),
+                        startY = 0f, endY = size.height * 0.55f
+                    )
+                )
+                drawOutline(
+                    outline = shape.createOutline(size, layoutDirection, this),
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = if (dark) 0.34f else 0.70f),
+                            Color.White.copy(alpha = 0.04f),
+                            Color.White.copy(alpha = if (dark) 0.16f else 0.40f)
+                        )
+                    ),
+                    style = Stroke(width = 5.dp.toPx())
+                )
+            }
+            if (liquid && !ios) {
+                // lens-like edge: a soft glow hugging the inside of the outline, brighter top-left / bottom-right
+                val w = 7.dp.toPx()
+                drawOutline(
+                    outline = shape.createOutline(size, layoutDirection, this),
+                    brush = Brush.linearGradient(
+                        listOf(
+                            Color.White.copy(alpha = if (dark) 0.14f else 0.40f),
+                            Color.White.copy(alpha = 0.02f),
+                            Color.White.copy(alpha = if (dark) 0.09f else 0.26f)
+                        ),
+                        start = Offset.Zero, end = Offset(size.width, size.height)
+                    ),
+                    style = Stroke(width = w)
+                )
+            }
         }
         .border(
             1.dp,
@@ -121,7 +167,9 @@ fun GlassIconButton(
     tint: Color = Color.Unspecified,
     active: Boolean = false,
     scrim: Float = 0f,
-    contentDescription: String? = null
+    liquidScrim: Float = scrim,
+    contentDescription: String? = null,
+    ios: Boolean = false
 ) {
     val cs = MaterialTheme.colorScheme
     val a by animateFloatAsState(if (active) 1f else 0f, tween(280), label = "active")
@@ -132,7 +180,7 @@ fun GlassIconButton(
         modifier
             .size(size)
             .bounceClick(onClick = onClick)
-            .glass(shape, tint = cs.primary.copy(alpha = 0.38f * a), scrim = scrim),
+            .glass(shape, tint = cs.primary.copy(alpha = 0.38f * a), scrim = scrim, liquidScrim = liquidScrim, ios = ios),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription, tint = iconColor, modifier = Modifier.size(size * 0.48f))

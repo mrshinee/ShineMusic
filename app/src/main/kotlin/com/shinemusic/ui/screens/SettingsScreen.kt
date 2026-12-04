@@ -33,7 +33,7 @@ import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material3.AlertDialog
+import com.shinemusic.ui.components.GlassAlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -196,7 +196,7 @@ private fun DownloadsSection(vm: MusicViewModel) {
     }
 
     if (confirm) {
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = { confirm = false },
             title = { Text("Clear downloads?") },
             text = { Text("All $count downloaded songs will be deleted from this phone.") },

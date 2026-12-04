@@ -16,7 +16,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.PlaylistPlay
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +44,7 @@ fun PlaylistNameDialog(
     onDismiss: () -> Unit
 ) {
     var name by remember { mutableStateOf(initial) }
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -81,7 +80,7 @@ fun AddToPlaylistDialog(vm: MusicViewModel, song: Song, onDismiss: () -> Unit) {
         )
     } else {
         val cs = MaterialTheme.colorScheme
-        AlertDialog(
+        GlassAlertDialog(
             onDismissRequest = onDismiss,
             title = { Text("Add to playlist") },
             text = {
